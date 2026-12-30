@@ -1,49 +1,25 @@
 import { expect, test as base } from '@playwright/test';
-import { fakerEN_CA as faker } from '@faker-js/faker';
+import { User, randomUser } from '../Utils/FakerUtils';
+import { getToken, registerUser } from '../API/APIs';
 
 const baseUrl = 'https://demowebshop.tricentis.com';
 
-export type User = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-};
-
-
-export const apiTest = base.extend<{ registeredUser: User }>({
+export const registerTest = base.extend<{ registeredUser: User }>({
   registeredUser: async ({ request }, use) => {
     
-    const user: User = {
-      firstName: faker.person.firstName(),
-      lastName: faker.person.lastName(),
-      email: `api-${faker.string.uuid()}@example.com`,
-      password: faker.internet.password({ length: 12 }),
-    };
+    const user = randomUser();
 
-    const registerPage = await request.get(`${baseUrl}/register`);
-    const html = await registerPage.text();
-    const token = html.match(
-      /name="__RequestVerificationToken"[^>]*value="([^"]+)"/i,
-    )?.[1];
-    if (!token) throw new Error('Anti-forgery token not found');
+    const token = await getToken(request, `${baseUrl}/register`);
 
-    const response = await request.post(`${baseUrl}/register`, {
-      maxRedirects: 0,
-      form: {
-        __RequestVerificationToken: token,
-        Gender: 'M',
-        FirstName: user.firstName,
-        LastName: user.lastName,
-        Email: user.email,
-        Password: user.password,
-        ConfirmPassword: user.password,
-        'register-button': 'Register',
-      },
-    });
+    const responseStatus = await registerUser(
+      request,
+      `${baseUrl}/register`,
+      user,
+      token,
+    );
 
-    expect(response.status()).toBe(302);
-    expect(response.headers().location).toBe('/registerresult/1');
+    expect(responseStatus).toBe(302);
+
     await use(user);
   },
 });

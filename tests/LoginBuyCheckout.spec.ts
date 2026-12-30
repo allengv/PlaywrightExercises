@@ -1,21 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
-import { apiTest } from './fixtures';
+import { registerTest } from './fixtures';
 
 const baseUrl = "https://demowebshop.tricentis.com";
 
 test('Verify Nav Bar', async ({page})=>{
   await page.goto(baseUrl);
   await page.locator(".header-menu").waitFor();
-  for (const link of await page.locator(".header-menu").locator("div ul li a").all()){
-    console.log(await link.textContent());
+  const links = await page.locator(".header-menu > .top-menu > li > a").all();
+  console.log(`Found ${links.length} links in the nav bar`);
+  for (const link of links) {
     await link.click();
     await expect(page).toHaveURL(`${baseUrl}${await link.getAttribute('href')}`);
-    console.log(page.url());
     await page.waitForTimeout(2000);
   }
 })
 
-apiTest.only('Login and buy', async ({page, registeredUser})=>{
+registerTest('Login and buy', async ({page, registeredUser})=>{
   await page.goto(baseUrl);
   await page.locator(".ico-login").click();
   await page.locator("#Email").fill(registeredUser.email);

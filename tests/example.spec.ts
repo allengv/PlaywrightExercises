@@ -1,5 +1,5 @@
 import { expect, test, Page } from '@playwright/test';
-import { User } from './fixtures';
+import { User } from '../Utils/FakerUtils';
 
 const RahulPracticeSite = "https://rahulshettyacademy.com/AutomationPractice/";
 
@@ -29,7 +29,6 @@ test('Fill Country and select dynamic dropdown', async ({page}) => {
 test('Select static dropdown', async ({page}) => {
  await page.goto(RahulPracticeSite);
  await page.locator("#dropdown-class-example").selectOption("Option2");
- await page.pause();
 })
 
 test('Checkbox click', async ({page})=>{
@@ -46,7 +45,5 @@ test('Another tab', async ({browser})=>{
 
   const newPage = (await context).waitForEvent('page');
   (await newPage).close();
-
-  (await page).pause();
 
 })
