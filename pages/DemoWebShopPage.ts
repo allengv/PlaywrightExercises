@@ -32,7 +32,7 @@ export class DemoWebShopPage {
   }
 
   accountLink(): Locator {
-    return this.page.locator('a.account');
+    return this.page.locator('.header-links > ul > li > .account');
   }
 
   async openApparelAndShoes(): Promise<void> {
