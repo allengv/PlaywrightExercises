@@ -1,10 +1,6 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { User } from '../Utils/FakerUtils';
-
-type FormPostData = {
-  maxRedirects?: number;
-  form: Record<string, string>;
-};
+import type { User } from '../Types/User';
+import type { FormPostData } from '../Types/FormPostData';
 
 export async function getToken(
   request: APIRequestContext,
@@ -59,4 +55,16 @@ export async function postRequest(
   data: FormPostData,
 ): Promise<APIResponse> {
   return request.post(url, data);
+}
+
+export async function checkFooterLinks(
+  request: APIRequestContext,
+  links: string[],
+): Promise<string[]> {
+  const failures: string[] = [];
+  for (const url of links) {
+    const response = await getRequest(request, url, 10_000);
+    if (!response.ok()) failures.push(`(${url}): HTTP ${response.status()}`);
+  }
+  return failures;
 }

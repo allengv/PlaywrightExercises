@@ -1,62 +1,54 @@
 import type { Locator, Page } from '@playwright/test';
-
-export type RegistrationFormData = {
-  Gender: 'M' | 'F';
-  FirstName: string;
-  LastName: string;
-  Email: string;
-  Password: string;
-  ConfirmPassword: string;
-};
-
-export type RegistrationField =
-  | 'FirstName'
-  | 'LastName'
-  | 'Email'
-  | 'Password'
-  | 'ConfirmPassword';
+import { RegistrationPageLocator } from '../locators/RegistrationPageLocator';
+import { RegistrationField } from '../Enums/RegistrationField';
+import type { RegistrationFieldValue, RegistrationFormData } from '../Types/RegistrationTypes';
 
 export class RegistrationPage {
-  constructor(private readonly page: Page) {}
+  constructor(private readonly page: Page) {
+    this.page = page;
+  }
 
-  async open(): Promise<void> {
+  async openRegistrationPage(): Promise<void> {
     await this.page.goto('/register');
   }
 
   heading(): Locator {
-    return this.page.getByRole('heading', { name: 'Register' });
+    return this.page.getByRole(RegistrationPageLocator.HEADING_ROLE, {
+      name: RegistrationPageLocator.HEADING_NAME,
+    });
   }
 
   form(): Locator {
-    return this.page.locator('form[action="/register"][method="post"]');
+    return this.page.locator(RegistrationPageLocator.FORM);
   }
 
   verificationToken(): Locator {
-    return this.page.locator('input[name="__RequestVerificationToken"]');
+    return this.page.locator(RegistrationPageLocator.VERIFICATION_TOKEN);
   }
 
   genderOption(gender: RegistrationFormData['Gender']): Locator {
-    return this.page.locator(gender === 'M' ? '#gender-male' : '#gender-female');
+    return this.page.locator(RegistrationPageLocator.genderOption(gender));
   }
 
-  field(name: RegistrationField): Locator {
-    return this.page.locator(`#${name}`);
+  field(name: RegistrationFieldValue): Locator {
+    return this.page.locator(RegistrationPageLocator.field(name));
   }
 
-  async fill(formData: RegistrationFormData): Promise<void> {
+  async fillRegistrationForm(formData: RegistrationFormData): Promise<void> {
     await this.genderOption(formData.Gender).check();
-    await this.field('FirstName').fill(formData.FirstName);
-    await this.field('LastName').fill(formData.LastName);
-    await this.field('Email').fill(formData.Email);
-    await this.field('Password').fill(formData.Password);
-    await this.field('ConfirmPassword').fill(formData.ConfirmPassword);
+    await this.field(RegistrationField.FirstName).fill(formData.FirstName);
+    await this.field(RegistrationField.LastName).fill(formData.LastName);
+    await this.field(RegistrationField.Email).fill(formData.Email);
+    await this.field(RegistrationField.Password).fill(formData.Password);
+    await this.field(RegistrationField.ConfirmPassword).fill(formData.ConfirmPassword);
   }
 
-  async submit(): Promise<void> {
-    await this.page.locator('#register-button').click();
+
+  async clickSubmit(): Promise<void> {
+    await this.page.locator(RegistrationPageLocator.SUBMIT_BUTTON).click();
   }
 
-  validationMessage(field: RegistrationField): Locator {
-    return this.page.locator(`[data-valmsg-for="${field}"]`);
+  validationMessage(field: RegistrationFieldValue): Locator {
+    return this.page.locator(RegistrationPageLocator.validationMessage(field));
   }
 }

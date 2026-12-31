@@ -1,14 +1,14 @@
 import { expect, test as base } from '@playwright/test';
-import { User, randomUser } from '../Utils/FakerUtils';
-import { getToken, registerUser } from '../API/APIs';
+import { randomUser } from '../../Utils/FakerUtils';
+import { getToken, registerUser } from '../../APIUtils/APIs';
+import { createPages } from '../../pages/PageFactory';
+import type { Fixtures } from '../../Types/Fixtures';
 
 const baseUrl = 'https://demowebshop.tricentis.com';
 
-export const registerTest = base.extend<{ registeredUser: User }>({
+export const test = base.extend<Fixtures>({
   registeredUser: async ({ request }, use) => {
-    
     const user = randomUser();
-
     const token = await getToken(request, `${baseUrl}/register`);
 
     const responseStatus = await registerUser(
@@ -22,4 +22,17 @@ export const registerTest = base.extend<{ registeredUser: User }>({
 
     await use(user);
   },
+
+
+  pages: async ({ page }, use) => {
+    const mypage = createPages(page);
+    console.log('Pages created:', mypage);
+    await use(mypage);
+  },
 });
+
+
+
+
+
+
